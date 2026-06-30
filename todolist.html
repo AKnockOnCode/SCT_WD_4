@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do List</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #eeeeee;
+        padding: 40px 20px;
+    }
+
+    .todo-container {
+        background-color: white;
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .todo-container h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 25px;
+        font-size: 1.7rem;
+    }
+
+    .add-task-box {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 25px;
+    }
+
+    #taskInput {
+        flex: 1;
+        min-width: 150px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 0.95rem;
+    }
+
+    #dateInput {
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 0.85rem;
+    }
+
+    #addBtn {
+        background-color: #2196F3;
+        color: white;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        width: 100%;
+    }
+
+    #taskList {
+        list-style: none;
+    }
+
+    .task-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #eee;
+        flex-wrap: wrap;
+    }
+
+    .task-text {
+        flex: 1;
+        font-size: 0.97rem;
+        color: #333;
+    }
+
+    .completed {
+        text-decoration: line-through;
+        color: #999;
+    }
+
+    .task-date {
+        font-size: 0.8rem;
+        color: #888;
+    }
+
+    .edit-btn, .delete-btn {
+        border: none;
+        padding: 6px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        color: white;
+    }
+
+    .edit-btn {
+        background-color: #ff9800;
+    }
+
+    .delete-btn {
+        background-color: #f44336;
+    }
+
+    .empty-text {
+        text-align: center;
+        color: #999;
+        font-size: 0.9rem;
+        padding: 15px 0;
+    }
+</style>
+</head>
+<body>
+
+<div class="todo-container">
+    <h1>My To-Do List</h1>
+
+    <div class="add-task-box">
+        <input type="text" id="taskInput" placeholder="Enter a task">
+        <input type="datetime-local" id="dateInput">
+        <button id="addBtn">Add Task</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    let tasks = [];
+
+    let taskInput = document.getElementById("taskInput");
+    let dateInput = document.getElementById("dateInput");
+    let addBtn = document.getElementById("addBtn");
+    let taskList = document.getElementById("taskList");
+
+    function addTask() {
+        let taskText = taskInput.value.trim();
+
+        if (taskText == "") {
+            alert("Please enter a task!");
+            return;
+        }
+
+        let newTask = {
+            text: taskText,
+            dueDate: dateInput.value,
+            done: false
+        };
+
+        tasks.push(newTask);
+
+        taskInput.value = "";
+        dateInput.value = "";
+
+        renderTasks();
+    }
+
+    function renderTasks() {
+        taskList.innerHTML = "";
+
+        if (tasks.length == 0) {
+            taskList.innerHTML = "<li class='empty-text'>No tasks yet. Add one above!</li>";
+            return;
+        }
+
+        for (let i = 0; i < tasks.length; i++) {
+            let task = tasks[i];
+
+            let li = document.createElement("li");
+            li.className = "task-item";
+
+            let checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = task.done;
+            checkbox.addEventListener("change", function () {
+                task.done = checkbox.checked;
+                renderTasks();
+            });
+
+            let textSpan = document.createElement("span");
+            textSpan.className = task.done ? "task-text completed" : "task-text";
+            textSpan.textContent = task.text;
+
+            let dateSpan = document.createElement("span");
+            dateSpan.className = "task-date";
+            if (task.dueDate != "") {
+                dateSpan.textContent = task.dueDate.replace("T", " ");
+            }
+
+            let editBtn = document.createElement("button");
+            editBtn.className = "edit-btn";
+            editBtn.textContent = "Edit";
+            editBtn.addEventListener("click", function () {
+                let newText = prompt("Edit task:", task.text);
+                if (newText != null && newText.trim() != "") {
+                    task.text = newText;
+                    renderTasks();
+                }
+            });
+
+            let deleteBtn = document.createElement("button");
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.addEventListener("click", function () {
+                tasks.splice(i, 1);
+                renderTasks();
+            });
+
+            li.appendChild(checkbox);
+            li.appendChild(textSpan);
+            li.appendChild(dateSpan);
+            li.appendChild(editBtn);
+            li.appendChild(deleteBtn);
+
+            taskList.appendChild(li);
+        }
+    }
+
+    addBtn.addEventListener("click", addTask);
+</script>
+
+</body>
+</html>
